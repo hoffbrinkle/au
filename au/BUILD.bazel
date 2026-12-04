@@ -13,19 +13,20 @@
 # limitations under the License.
 
 load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+load(":defs.bzl", "cc_reexport")
 
 ################################################################################
 # Public libraries and tests
 
-cc_library(
+# The one label most users need.  It owns no headers: each header below stays in the `hdrs` of the
+# target that it is exported from.
+cc_reexport(
     name = "au",
-    hdrs = ["au.hh"],
     visibility = ["//visibility:public"],
-    deps = [
-        ":chrono_interop",
-        ":constant",
+    exports = [
+        ":au_hh",
         ":constants",
-        ":math",
+        ":fwd",
         ":units",
         ":units_literals",
     ],
@@ -296,6 +297,17 @@ cc_test(
         ":magnitude",
         ":testing",
         "@googletest//:gtest_main",
+    ],
+)
+
+cc_library(
+    name = "au_hh",
+    hdrs = ["au.hh"],
+    deps = [
+        ":chrono_interop",
+        ":constant",
+        ":math",
+        ":prefix",
     ],
 )
 
