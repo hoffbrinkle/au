@@ -33,15 +33,23 @@ load("@rules_cc//cc:defs.bzl", "cc_library")
     ]
 ]
 
-# `//au` does not own the unit headers, so this target must fail to build.  It is `manual` so that
-# `//...` leaves it out.
-cc_library(
-    name = "units_through_au",
-    srcs = ["units.cc"],
-    features = ["layering_check"],
-    tags = ["manual"],
-    deps = ["//au"],
-)
+# Each of these includes one kind of header from above, and depends on nothing but `//au`, which
+# re-exports them all.
+[
+    cc_library(
+        name = header_kind + "_through_au",
+        srcs = [header_kind + ".cc"],
+        features = ["layering_check"],
+        deps = ["//au"],
+    )
+    for header_kind in [
+        "constants",
+        "fwd",
+        "units",
+        "units_fwd",
+        "units_literals",
+    ]
+]
 
 # No public target provides `"au/quantity.hh"`, so this target must fail to build.  It is `manual`
 # so that `//...` leaves it out.
