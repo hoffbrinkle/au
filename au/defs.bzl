@@ -14,9 +14,7 @@
 
 """Build rules for the `//au` package."""
 
-load("@rules_cc//cc:defs.bzl", "cc_library")
-load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
-load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
+load("@rules_cc//cc:defs.bzl", "CcInfo", "cc_common", "cc_library")
 
 def _cc_reexport_impl(ctx):
     return [
