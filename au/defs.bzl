@@ -14,6 +14,7 @@
 
 """Build rules for the `//au` package."""
 
+load("@rules_cc//cc:defs.bzl", "cc_library")
 load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
 load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
 
@@ -41,3 +42,25 @@ several targets, while each header stays in the `hdrs` of exactly one of them.
     },
     provides = [CcInfo],
 )
+
+def cc_library_with_exports(name, exports, visibility = None, **kwargs):
+    """A `cc_library` whose dependents may also include the headers of `exports`.
+
+    Args:
+        name: The label that dependents use.
+        exports: The targets whose headers a dependent may include, on top of this library's own
+            `hdrs`.
+        visibility: The visibility of `name`.
+        **kwargs: Everything else that describes the library itself, such as `hdrs` and `deps`.
+    """
+    own_hdrs = name + "_own_hdrs"
+    cc_library(
+        name = own_hdrs,
+        visibility = ["//visibility:private"],
+        **kwargs
+    )
+    cc_reexport(
+        name = name,
+        visibility = visibility,
+        exports = [":" + own_hdrs] + exports,
+    )
